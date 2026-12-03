@@ -12,11 +12,15 @@ contract Clicker {
     uint256 private constant BASE_UPGRADE_COST = 10;
     mapping(address => Player) private players;
 
+    event Clicked(address indexed player, uint256 pointsEarned);
+
     function click() external {
         Player storage player = players[msg.sender];
         uint256 earned = BASE_POINTS_PER_CLICK + player.upgradeLevel;
         player.balance += earned;
         player.totalPoints += earned;
+
+        emit Clicked(msg.sender, earned);
     }
 
     function buyUpgrade() external {

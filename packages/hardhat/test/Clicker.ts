@@ -38,4 +38,36 @@ describe("Clicker", function () {
 
     await expect(clicker.click()).to.emit(clicker, "Clicked").withArgs(firstPlayer.address, 1n);
   });
+
+  it("spends points on an upgrade and increases the next click reward", async function () {
+    const { clicker, firstPlayer } = await networkHelpers.loadFixture(deployFixture);
+
+    for (let count = 0; count < 10; count += 1) {
+      await (await clicker.click()).wait();
+    }
+
+    await (await clicker.buyUpgrade()).wait();
+
+    const upgradedStats = await clicker.getPlayer(firstPlayer.address);
+    expect(upgradedStats.balance).to.equal(0n);
+    expect(upgradedStats.totalPoints).to.equal(10n);
+    expect(upgradedStats.pointsPerClick).to.equal(2n);
+    expect(upgradedStats.nextUpgradeCost).to.equal(20n);
+
+    await expect(clicker.click()).to.emit(clicker, "Clicked").withArgs(firstPlayer.address, 2n);
+
+    const statsAfterClick = await clicker.getPlayer(firstPlayer.address);
+    expect(statsAfterClick.balance).to.equal(2n);
+    expect(statsAfterClick.totalPoints).to.equal(12n);
+  });
+
+  it("rejects an upgrade when the player has too few points", async function () {
+    const { clicker, firstPlayer } = await networkHelpers.loadFixture(deployFixture);
+    await (await clicker.click()).wait();
+    const statsBeforePurchase = await clicker.getPlayer(firstPlayer.address);
+
+    await expect(clicker.buyUpgrade()).to.be.revertedWith("Not enough points");
+
+    expect(await clicker.getPlayer(firstPlayer.address)).to.deep.equal(statsBeforePurchase);
+  });
 });

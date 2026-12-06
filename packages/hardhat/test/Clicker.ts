@@ -8,7 +8,12 @@ async function deployFixture() {
   const clicker = await ethers.deployContract("Clicker", firstPlayer);
   await clicker.waitForDeployment();
 
-  return { clicker, firstPlayer, secondPlayer };
+  async function readLeaderboard() {
+    const entries: readonly (readonly [string, bigint])[] = await clicker.getLeaderboard();
+    return entries.map(([player, totalPoints]) => [player, totalPoints]);
+  }
+
+  return { clicker, firstPlayer, secondPlayer, readLeaderboard };
 }
 
 describe("Clicker", function () {
@@ -69,5 +74,48 @@ describe("Clicker", function () {
     await expect(clicker.buyUpgrade()).to.be.revertedWith("Not enough points");
 
     expect(await clicker.getPlayer(firstPlayer.address)).to.deep.equal(statsBeforePurchase);
+  });
+
+  it("ranks players by total points and breaks ties by first click", async function () {
+    const { clicker, firstPlayer, secondPlayer, readLeaderboard } = await networkHelpers.loadFixture(deployFixture);
+    const secondPlayerClicker = await ethers.getContractAt("Clicker", clicker, secondPlayer);
+
+    expect(await readLeaderboard()).to.have.lengthOf(0);
+
+    await (await clicker.click()).wait();
+    await (await secondPlayerClicker.click()).wait();
+    await (await secondPlayerClicker.click()).wait();
+
+    expect(await readLeaderboard()).to.deep.equal([
+      [secondPlayer.address, 2n],
+      [firstPlayer.address, 1n],
+    ]);
+
+    await (await clicker.click()).wait();
+
+    expect(await readLeaderboard()).to.deep.equal([
+      [firstPlayer.address, 2n],
+      [secondPlayer.address, 2n],
+    ]);
+  });
+
+  it("returns at most ten players and admits a new player with a higher score", async function () {
+    const { clicker, readLeaderboard } = await networkHelpers.loadFixture(deployFixture);
+    const signers = await ethers.getSigners();
+    const leadingPlayers = signers.slice(0, 10);
+    const challenger = signers[10];
+
+    for (const player of [...leadingPlayers, challenger]) {
+      const playerClicker = await ethers.getContractAt("Clicker", clicker, player);
+      await (await playerClicker.click()).wait();
+    }
+
+    const tiedEntries = leadingPlayers.map(player => [player.address, 1n]);
+    expect(await readLeaderboard()).to.deep.equal(tiedEntries);
+
+    const challengerClicker = await ethers.getContractAt("Clicker", clicker, challenger);
+    await (await challengerClicker.click()).wait();
+
+    expect(await readLeaderboard()).to.deep.equal([[challenger.address, 2n], ...tiedEntries.slice(0, 9)]);
   });
 });

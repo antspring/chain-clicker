@@ -4,6 +4,7 @@ import styles from "./page.module.css";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import type { NextPage } from "next";
 import { hardhat } from "viem/chains";
+import { PlayerStats } from "~~/app/_components/PlayerStats";
 import { FaucetButton, RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
 import { useTargetNetwork } from "~~/hooks/scaffold-eth";
 
@@ -23,13 +24,16 @@ const Play: NextPage = () => {
         <ConnectButton.Custom>
           {({ account, mounted, openConnectModal }) =>
             mounted && account ? (
-              <div className={styles.wallet}>
-                <span>Кошелёк игрока</span>
-                <div className="flex flex-wrap items-center justify-center gap-y-2">
-                  <RainbowKitCustomConnectButton />
-                  {targetNetwork.id === hardhat.id && <FaucetButton />}
+              <>
+                <div className={styles.wallet}>
+                  <span>Кошелёк игрока</span>
+                  <div className="flex flex-wrap items-center justify-center gap-y-2">
+                    <RainbowKitCustomConnectButton />
+                    {targetNetwork.id === hardhat.id && <FaucetButton />}
+                  </div>
                 </div>
-              </div>
+                <PlayerStats address={account.address} />
+              </>
             ) : (
               <button type="button" className={`btn ${styles.connect}`} disabled={!mounted} onClick={openConnectModal}>
                 Подключить кошелёк <span aria-hidden="true">↗</span>

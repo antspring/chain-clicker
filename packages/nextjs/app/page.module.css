@@ -144,6 +144,34 @@
     1rem 1.65rem 0 #23133f,
     0 2rem 4rem #0c061ba8;
   transform: rotate(-17deg);
+  transition: transform 150ms ease;
+}
+
+.token:enabled {
+  cursor: pointer;
+}
+
+.token:enabled:hover {
+  transform: rotate(-17deg) translateY(-0.3rem);
+}
+
+.token:enabled:active {
+  transform: rotate(-17deg) translateY(0.25rem);
+}
+
+.token:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 0.375rem;
+}
+
+.token[aria-busy="true"] {
+  cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .token {
+    transition: none;
+  }
 }
 
 .token span {

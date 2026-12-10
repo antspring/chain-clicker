@@ -4,6 +4,7 @@ import styles from "./page.module.css";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import type { NextPage } from "next";
 import { hardhat } from "viem/chains";
+import { ClickButton } from "~~/app/_components/ClickButton";
 import { PlayerStats } from "~~/app/_components/PlayerStats";
 import { FaucetButton, RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
 import { useTargetNetwork } from "~~/hooks/scaffold-eth";
@@ -43,11 +44,9 @@ const Play: NextPage = () => {
         </ConnectButton.Custom>
       </div>
 
-      <div className={styles.artwork} aria-hidden="true">
-        <div className={styles.orbits} />
-        <div className={styles.token}>
-          <span>+</span>
-        </div>
+      <div className={styles.artwork}>
+        <div className={styles.orbits} aria-hidden="true" />
+        <ClickButton />
       </div>
     </section>
   );

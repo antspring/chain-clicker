@@ -73,7 +73,7 @@
   font-size: 0.875rem;
 }
 
-.stats,
+.statsPanel,
 .statsStatus {
   width: min(100%, 28rem);
   margin: 1.5rem 0 0;
@@ -107,6 +107,31 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+
+.upgrade {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  border: 1px solid #8e77bd;
+  border-radius: 0.65rem;
+  background: #2b2044;
+  color: #f8f4ff;
+}
+
+.upgrade:hover:not(:disabled) {
+  background: #3b2c59;
+}
+
+.upgrade:disabled {
+  border-color: #504363;
+  background: #211a31;
+  color: #b7a8cd;
+}
+
+.upgrade:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
 }
 
 .artwork {
@@ -196,7 +221,7 @@
   }
 
   .description,
-  .stats,
+  .statsPanel,
   .statsStatus {
     margin-inline: auto;
   }

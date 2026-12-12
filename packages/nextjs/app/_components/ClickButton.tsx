@@ -1,38 +1,22 @@
 "use client";
 
-import { useRef } from "react";
-import { useAccount } from "wagmi";
 import styles from "~~/app/page.module.css";
-import { useScaffoldWriteContract, useTargetNetwork } from "~~/hooks/scaffold-eth";
 
-export function ClickButton() {
-  const { chainId, isConnected } = useAccount();
-  const { targetNetwork } = useTargetNetwork();
-  const { writeContractAsync, isMining } = useScaffoldWriteContract({ contractName: "Clicker" });
-  const clickInFlight = useRef(false);
-  const disabled = !isConnected || chainId !== targetNetwork.id || isMining;
+type ClickButtonProps = {
+  disabled: boolean;
+  isClicking: boolean;
+  onClick: () => void;
+};
 
-  async function handleClick() {
-    if (disabled || clickInFlight.current) return;
-
-    clickInFlight.current = true;
-    try {
-      await writeContractAsync({ functionName: "click" });
-    } catch {
-      // The Scaffold-ETH write hook already displays the transaction error.
-    } finally {
-      clickInFlight.current = false;
-    }
-  }
-
+export function ClickButton({ disabled, isClicking, onClick }: ClickButtonProps) {
   return (
     <button
       type="button"
       className={styles.token}
       aria-label="Клик"
-      aria-busy={isMining}
+      aria-busy={isClicking}
       disabled={disabled}
-      onClick={handleClick}
+      onClick={onClick}
     >
       <span aria-hidden="true">+</span>
     </button>

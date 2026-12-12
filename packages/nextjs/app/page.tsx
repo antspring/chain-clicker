@@ -1,16 +1,40 @@
 "use client";
 
+import { useRef, useState } from "react";
 import styles from "./page.module.css";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import type { NextPage } from "next";
 import { hardhat } from "viem/chains";
+import { useAccount } from "wagmi";
 import { ClickButton } from "~~/app/_components/ClickButton";
 import { PlayerStats } from "~~/app/_components/PlayerStats";
 import { FaucetButton, RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
-import { useTargetNetwork } from "~~/hooks/scaffold-eth";
+import { useScaffoldWriteContract, useTargetNetwork } from "~~/hooks/scaffold-eth";
+
+type GameAction = "click" | "buyUpgrade";
 
 const Play: NextPage = () => {
+  const { chainId, isConnected } = useAccount();
   const { targetNetwork } = useTargetNetwork();
+  const { writeContractAsync } = useScaffoldWriteContract({ contractName: "Clicker" });
+  const actionInFlight = useRef(false);
+  const [pendingAction, setPendingAction] = useState<GameAction | null>(null);
+  const actionsDisabled = !isConnected || chainId !== targetNetwork.id || pendingAction !== null;
+
+  async function runAction(functionName: GameAction) {
+    if (actionsDisabled || actionInFlight.current) return;
+
+    actionInFlight.current = true;
+    setPendingAction(functionName);
+    try {
+      await writeContractAsync({ functionName });
+    } catch {
+      // The Scaffold-ETH write hook already displays the transaction error.
+    } finally {
+      actionInFlight.current = false;
+      setPendingAction(null);
+    }
+  }
 
   return (
     <section aria-labelledby="game-title" className={styles.stage}>
@@ -33,7 +57,12 @@ const Play: NextPage = () => {
                     {targetNetwork.id === hardhat.id && <FaucetButton />}
                   </div>
                 </div>
-                <PlayerStats address={account.address} />
+                <PlayerStats
+                  address={account.address}
+                  actionsDisabled={actionsDisabled}
+                  isBuying={pendingAction === "buyUpgrade"}
+                  onBuyUpgrade={() => runAction("buyUpgrade")}
+                />
               </>
             ) : (
               <button type="button" className={`btn ${styles.connect}`} disabled={!mounted} onClick={openConnectModal}>
@@ -46,7 +75,11 @@ const Play: NextPage = () => {
 
       <div className={styles.artwork}>
         <div className={styles.orbits} aria-hidden="true" />
-        <ClickButton />
+        <ClickButton
+          disabled={actionsDisabled}
+          isClicking={pendingAction === "click"}
+          onClick={() => runAction("click")}
+        />
       </div>
     </section>
   );

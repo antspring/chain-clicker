@@ -6,7 +6,14 @@ import { useScaffoldReadContract } from "~~/hooks/scaffold-eth";
 
 const pointsFormat = new Intl.NumberFormat("ru-RU");
 
-export function PlayerStats({ address }: { address: Address }) {
+type PlayerStatsProps = {
+  address: Address;
+  actionsDisabled: boolean;
+  isBuying: boolean;
+  onBuyUpgrade: () => void;
+};
+
+export function PlayerStats({ address, actionsDisabled, isBuying, onBuyUpgrade }: PlayerStatsProps) {
   const { data, isLoading, isError } = useScaffoldReadContract({
     contractName: "Clicker",
     functionName: "getPlayer",
@@ -36,13 +43,24 @@ export function PlayerStats({ address }: { address: Address }) {
   ];
 
   return (
-    <dl className={styles.stats} aria-label="Статистика игрока">
-      {stats.map(({ label, value }) => (
-        <div key={label} className={styles.stat}>
-          <dt>{label}</dt>
-          <dd>{pointsFormat.format(value)}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className={styles.statsPanel}>
+      <dl className={styles.stats} aria-label="Статистика игрока">
+        {stats.map(({ label, value }) => (
+          <div key={label} className={styles.stat}>
+            <dt>{label}</dt>
+            <dd>{pointsFormat.format(value)}</dd>
+          </div>
+        ))}
+      </dl>
+      <button
+        type="button"
+        className={`btn ${styles.upgrade}`}
+        aria-busy={isBuying}
+        disabled={actionsDisabled || balance < nextUpgradeCost}
+        onClick={onBuyUpgrade}
+      >
+        Купить улучшение
+      </button>
+    </div>
   );
 }

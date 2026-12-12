@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import styles from "./page.module.css";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import type { NextPage } from "next";
@@ -71,6 +72,11 @@ const Play: NextPage = () => {
             )
           }
         </ConnectButton.Custom>
+        <div className="mt-5">
+          <Link href="/leaderboard" className={styles.routeLink}>
+            Общий рейтинг <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </div>
 
       <div className={styles.artwork}>

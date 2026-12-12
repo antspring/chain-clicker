@@ -1,16 +1,20 @@
-.stage {
+.stage,
+.leaderboardStage {
   --ink: #161225;
   --violet: #b8a6ff;
   --lime: #c5ff5e;
+  flex: 1;
+  color: #f8f4ff;
+}
+
+.stage {
   position: relative;
   isolation: isolate;
   display: grid;
-  flex: 1;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
   min-height: 34rem;
   overflow: hidden;
   background: radial-gradient(ellipse at 78% 48%, #402c69, transparent 56%), var(--ink);
-  color: #f8f4ff;
 }
 
 .content {
@@ -206,6 +210,63 @@
   font-weight: 500;
   line-height: 0.9;
   text-shadow: 0 0 1.6rem #d7ffa477;
+}
+
+.routeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--violet);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.routeLink:hover {
+  color: #f8f4ff;
+}
+
+.leaderboardStage {
+  min-width: 0;
+  background: radial-gradient(ellipse at 75% 0%, #402c69, transparent 65%), var(--ink);
+  padding: clamp(2rem, 7vw, 6rem) clamp(1rem, 4vw, 4rem);
+}
+
+.leaderboardContent {
+  width: min(100%, 52rem);
+  margin-inline: auto;
+}
+
+.leaderboardTitle {
+  margin: 1.5rem 0 2rem;
+  font-size: clamp(2.125rem, 6vw, 4.25rem);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+}
+
+.leaderboardTable {
+  overflow-x: auto;
+  border: 1px solid #504363;
+  border-radius: 1rem;
+  background: #161225c7;
+}
+
+.leaderboardTable th,
+.leaderboardTable td {
+  border-color: #504363;
+  padding-inline: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.leaderboardTable th,
+.rank {
+  color: #d4cbe5;
+}
+
+.leaderboardPoints {
+  color: var(--lime);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 @media (max-width: 700px) {

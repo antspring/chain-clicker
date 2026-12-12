@@ -14,7 +14,8 @@ import { BlockieAvatar } from "~~/components/scaffold-eth";
 import { wagmiConfig } from "~~/services/web3/wagmiConfig";
 
 const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {
-  const isGamePage = usePathname() === "/";
+  const pathname = usePathname();
+  const isGamePage = pathname === "/" || pathname === "/leaderboard";
 
   return (
     <>

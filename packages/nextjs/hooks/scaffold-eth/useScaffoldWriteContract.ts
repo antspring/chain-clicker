@@ -29,7 +29,7 @@ type ScaffoldWriteContractReturnType<TContractName extends ContractName> = Omit<
   ) => Promise<WriteContractReturnType | undefined>;
   writeContract: <TFunctionName extends ExtractAbiFunctionNames<ContractAbi<TContractName>, "nonpayable" | "payable">>(
     variables: ScaffoldWriteContractVariables<TContractName, TFunctionName>,
-    options?: Omit<ScaffoldWriteContractOptions, "onBlockConfirmation" | "blockConfirmations">,
+    options?: Omit<ScaffoldWriteContractOptions, "onBlockConfirmation" | "blockConfirmations" | "showNotifications">,
   ) => void;
 };
 
@@ -90,24 +90,27 @@ export function useScaffoldWriteContract<TContractName extends ContractName>(
     variables: ScaffoldWriteContractVariables<TContractName, TFunctionName>,
     options?: ScaffoldWriteContractOptions,
   ) => {
+    const { blockConfirmations, onBlockConfirmation, showNotifications = true, ...mutateOptions } = options || {};
+
     if (!deployedContractData) {
-      notification.error("Target Contract is not deployed, did you forget to run `yarn deploy`?");
+      if (showNotifications)
+        notification.error("Target Contract is not deployed, did you forget to run `yarn deploy`?");
       return;
     }
 
     if (!accountChain?.id) {
-      notification.error("Please connect your wallet");
+      if (showNotifications) notification.error("Please connect your wallet");
       return;
     }
 
     if (accountChain?.id !== selectedNetwork.id) {
-      notification.error(`Wallet is connected to the wrong network. Please switch to ${selectedNetwork.name}`);
+      if (showNotifications)
+        notification.error(`Wallet is connected to the wrong network. Please switch to ${selectedNetwork.name}`);
       return;
     }
 
     try {
       setIsMining(true);
-      const { blockConfirmations, onBlockConfirmation, ...mutateOptions } = options || {};
 
       const writeContractObject = {
         abi: deployedContractData.abi as Abi,
@@ -120,6 +123,7 @@ export function useScaffoldWriteContract<TContractName extends ContractName>(
           wagmiConfig,
           writeContractParams: writeContractObject,
           chainId: selectedNetwork.id as AllowedChainIds,
+          showNotifications,
         });
       }
 
@@ -135,7 +139,11 @@ export function useScaffoldWriteContract<TContractName extends ContractName>(
               >
             | undefined,
         );
-      const writeTxResult = await writeTx(makeWriteWithParams, { blockConfirmations, onBlockConfirmation });
+      const writeTxResult = await writeTx(makeWriteWithParams, {
+        blockConfirmations,
+        onBlockConfirmation,
+        showNotifications,
+      });
 
       return writeTxResult;
     } catch (e: any) {
@@ -150,7 +158,7 @@ export function useScaffoldWriteContract<TContractName extends ContractName>(
     TFunctionName extends ExtractAbiFunctionNames<ContractAbi<TContractName>, "nonpayable" | "payable">,
   >(
     variables: ScaffoldWriteContractVariables<TContractName, TFunctionName>,
-    options?: Omit<ScaffoldWriteContractOptions, "onBlockConfirmation" | "blockConfirmations">,
+    options?: Omit<ScaffoldWriteContractOptions, "onBlockConfirmation" | "blockConfirmations" | "showNotifications">,
   ) => {
     if (!deployedContractData) {
       notification.error("Target Contract is not deployed, did you forget to run `yarn deploy`?");

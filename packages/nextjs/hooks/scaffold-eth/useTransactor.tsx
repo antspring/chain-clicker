@@ -41,9 +41,12 @@ export const useTransactor = (_walletClient?: WalletClient): TransactionFunc => 
   }
 
   const result: TransactionFunc = async (tx, options) => {
+    const showNotifications = options?.showNotifications ?? true;
     if (!walletClient) {
-      notification.error("Cannot access account");
-      console.error("⚡️ ~ file: useTransactor.tsx ~ error");
+      if (showNotifications) {
+        notification.error("Cannot access account");
+        console.error("⚡️ ~ file: useTransactor.tsx ~ error");
+      }
       return;
     }
 
@@ -57,7 +60,9 @@ export const useTransactor = (_walletClient?: WalletClient): TransactionFunc => 
       // Get full transaction from public client
       const publicClient = getPublicClient(wagmiConfig);
 
-      notificationId = notification.loading(<TxnNotification message="Awaiting for user confirmation" />);
+      if (showNotifications) {
+        notificationId = notification.loading(<TxnNotification message="Awaiting for user confirmation" />);
+      }
       if (typeof tx === "function") {
         // Tx is already prepared by the caller
         const result = await tx();
@@ -67,44 +72,45 @@ export const useTransactor = (_walletClient?: WalletClient): TransactionFunc => 
       } else {
         throw new Error("Incorrect transaction passed to transactor");
       }
-      notification.remove(notificationId);
-
-      blockExplorerTxURL = chainId ? getBlockExplorerTxLink(chainId, transactionHash) : "";
-
-      notificationId = notification.loading(
-        <TxnNotification message="Waiting for transaction to complete." blockExplorerLink={blockExplorerTxURL} />,
-      );
+      if (showNotifications) {
+        if (notificationId) notification.remove(notificationId);
+        blockExplorerTxURL = chainId ? getBlockExplorerTxLink(chainId, transactionHash) : "";
+        notificationId = notification.loading(
+          <TxnNotification message="Waiting for transaction to complete." blockExplorerLink={blockExplorerTxURL} />,
+        );
+      }
 
       transactionReceipt = await publicClient.waitForTransactionReceipt({
         hash: transactionHash,
         confirmations: options?.blockConfirmations,
       });
-      notification.remove(notificationId);
+      if (notificationId) notification.remove(notificationId);
 
       if (transactionReceipt.status === "reverted") throw new Error("Transaction reverted");
 
-      notification.success(
-        <TxnNotification message="Transaction completed successfully!" blockExplorerLink={blockExplorerTxURL} />,
-        {
-          icon: "🎉",
-        },
-      );
+      if (showNotifications) {
+        notification.success(
+          <TxnNotification message="Transaction completed successfully!" blockExplorerLink={blockExplorerTxURL} />,
+          { icon: "🎉" },
+        );
+      }
 
       if (options?.onBlockConfirmation) options.onBlockConfirmation(transactionReceipt);
     } catch (error: any) {
       if (notificationId) {
         notification.remove(notificationId);
       }
-      console.error("⚡️ ~ file: useTransactor.ts ~ error", error);
-      const message = getParsedErrorWithAllAbis(error, chainId as AllowedChainIds);
-
-      // if receipt was reverted, show notification with block explorer link and return error
-      if (transactionReceipt?.status === "reverted") {
-        notification.error(<TxnNotification message={message} blockExplorerLink={blockExplorerTxURL} />);
-        throw error;
+      if (showNotifications) {
+        console.error("⚡️ ~ file: useTransactor.ts ~ error", error);
+        const message = getParsedErrorWithAllAbis(error, chainId as AllowedChainIds);
+        notification.error(
+          transactionReceipt?.status === "reverted" ? (
+            <TxnNotification message={message} blockExplorerLink={blockExplorerTxURL} />
+          ) : (
+            message
+          ),
+        );
       }
-
-      notification.error(message);
       throw error;
     }
 

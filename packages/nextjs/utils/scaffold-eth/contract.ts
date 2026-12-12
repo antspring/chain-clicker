@@ -214,6 +214,7 @@ type WriteVariables = WriteContractVariables<Abi, string, any[], Config, number>
 export type TransactorFuncOptions = {
   onBlockConfirmation?: (txnReceipt: TransactionReceipt) => void;
   blockConfirmations?: number;
+  showNotifications?: boolean;
 };
 
 export type ScaffoldWriteContractOptions = MutateOptions<
@@ -406,17 +407,19 @@ export const simulateContractWriteAndNotifyError = async ({
   wagmiConfig,
   writeContractParams: params,
   chainId,
+  showNotifications = true,
 }: {
   wagmiConfig: Config;
   writeContractParams: WriteContractVariables<Abi, string, any[], Config, number>;
   chainId: AllowedChainIds;
+  showNotifications?: boolean;
 }) => {
   try {
     await simulateContract(wagmiConfig, params);
   } catch (error) {
-    const parsedError = getParsedErrorWithAllAbis(error, chainId);
-
-    notification.error(parsedError);
+    if (showNotifications) {
+      notification.error(getParsedErrorWithAllAbis(error, chainId));
+    }
     throw error;
   }
 };

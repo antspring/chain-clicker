@@ -113,6 +113,34 @@
   overflow-wrap: anywhere;
 }
 
+.transactionStatus {
+  position: fixed;
+  z-index: 10;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  width: min(24rem, calc(100vw - 2rem));
+  margin: 0;
+  pointer-events: none;
+  box-shadow: 0 0.75rem 2rem #0c061b66;
+  border-left: 2px solid var(--violet);
+  border-radius: 0.25rem;
+  background: #2b2044;
+  padding: 0.625rem 0.875rem;
+  color: #f8f4ff;
+  font-size: 0.875rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.transactionStatus[data-state="success"] {
+  border-color: var(--lime);
+}
+
+.transactionStatus[data-state="error"] {
+  border-color: #ff9d9d;
+  background: #3c2336;
+}
+
 .upgrade {
   width: 100%;
   min-height: 2.75rem;

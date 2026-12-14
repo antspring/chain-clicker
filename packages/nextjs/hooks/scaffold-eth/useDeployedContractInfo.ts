@@ -64,8 +64,8 @@ export function useDeployedContractInfo<TContractName extends ContractName>(
           address: deployedContract.address,
         });
 
-        // If contract code is `0x` => no contract deployed on that address
-        if (code === "0x") {
+        // Viem can return undefined for an address without bytecode.
+        if (!code || code === "0x") {
           setStatus(ContractCodeStatus.NOT_FOUND);
           return;
         }

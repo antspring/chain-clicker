@@ -272,11 +272,29 @@
   letter-spacing: -0.04em;
 }
 
-.leaderboardTable {
-  overflow-x: auto;
+.leaderboardTable,
+.leaderboardState {
   border: 1px solid #504363;
   border-radius: 1rem;
   background: #161225c7;
+}
+
+.leaderboardTable {
+  overflow-x: auto;
+}
+
+.leaderboardState {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  min-height: 5rem;
+  padding: 1rem clamp(0.875rem, 3vw, 1.5rem);
+  color: #d4cbe5;
+}
+
+.leaderboardState p {
+  margin: 0;
 }
 
 .leaderboardTable th,

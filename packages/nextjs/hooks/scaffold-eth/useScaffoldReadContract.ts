@@ -33,7 +33,7 @@ export const useScaffoldReadContract = <
   ...readConfig
 }: UseScaffoldReadConfig<TContractName, TFunctionName>) => {
   const selectedNetwork = useSelectedNetwork(chainId);
-  const { data: deployedContract } = useDeployedContractInfo({
+  const { data: deployedContract, isLoading: isDeploymentLoading } = useDeployedContractInfo({
     contractName,
     chainId: selectedNetwork.id as AllowedChainIds,
   });
@@ -76,5 +76,5 @@ export const useScaffoldReadContract = <
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blockNumber]);
 
-  return readContractHookRes;
+  return { ...readContractHookRes, isDeploymentLoading, isContractDeployed: Boolean(deployedContract) };
 };
